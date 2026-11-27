@@ -7,7 +7,7 @@
 #include <assert.h>
 
 static bool global_windowDidResize = false;
-
+// aa
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     LRESULT result = 0;
