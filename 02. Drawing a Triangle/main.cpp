@@ -7,7 +7,8 @@
 #include <assert.h>
 
 static bool global_windowDidResize = false;
-// aa
+
+// 윈도우 메세지 처리
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     LRESULT result = 0;
@@ -38,6 +39,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpCmdLine*/, int /*nShowCmd*/)
 {
     // Open a window
+    // 윈도우창 세팅
     HWND hwnd = nullptr;
     {
         WNDCLASSEXW winClass = {};
@@ -76,6 +78,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create D3D11 Device and Context
+    // Device -> 그래픽 리소스를 생성하는 인터페이스
+	// DeviceContext -> 렌더링 파이프라인의 상태를 설정하고 GPU에 렌더링 명령을 전달하는 인터페이스
     ID3D11Device1* d3d11Device = nullptr;
     ID3D11DeviceContext1* d3d11DeviceContext = nullptr;
     {
@@ -86,6 +90,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         #ifdef _DEBUG
         creationFlags |= D3D11_CREATE_DEVICE_DEBUG;
         #endif
+
 
         HRESULT hResult = D3D11CreateDevice(0, D3D_DRIVER_TYPE_HARDWARE, 
                                             0, creationFlags, 
@@ -150,6 +155,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             dxgiAdapter->Release();
         }
         
+        // 스왑 체인 세팅
         DXGI_SWAP_CHAIN_DESC1 d3d11SwapChainDesc = {};
         d3d11SwapChainDesc.Width = 0; // use window width
         d3d11SwapChainDesc.Height = 0; // use window height
@@ -157,7 +163,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         d3d11SwapChainDesc.SampleDesc.Count = 1;
         d3d11SwapChainDesc.SampleDesc.Quality = 0;
         d3d11SwapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-        d3d11SwapChainDesc.BufferCount = 2;
+        d3d11SwapChainDesc.BufferCount = 2;     // 버퍼 2개 사용(더블 버퍼링)
         d3d11SwapChainDesc.Scaling = DXGI_SCALING_STRETCH;
         d3d11SwapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
         d3d11SwapChainDesc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
@@ -182,10 +188,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Vertex Shader
+
+    // 컴파일된 셰이더 바이트코드 변수
     ID3DBlob* vsBlob = nullptr;
     ID3D11VertexShader* vertexShader = nullptr;
     {
         ID3DBlob* shaderCompileErrorsBlob = nullptr;
+
+        // HLSL 셰이더 컴파일
+		// Blob에 컴파일된 셰이더 바이트코드가 들어감
         HRESULT hResult = D3DCompileFromFile(L"shaders.hlsl", nullptr, nullptr, "vs_main", "vs_5_0", 0, 0, &vsBlob, &shaderCompileErrorsBlob);
         if(FAILED(hResult))
         {
@@ -200,6 +211,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             return 1;
         }
 
+		// 컴파일된 바이트코드를 이용하여 DirectX에서 사용할 Vertex Shader 객체를 생성
         hResult = d3d11Device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &vertexShader);
         assert(SUCCEEDED(hResult));
     }
@@ -209,6 +221,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     {
         ID3DBlob* psBlob = nullptr;
         ID3DBlob* shaderCompileErrorsBlob = nullptr;
+
+        // HLSL 셰이더 컴파일
+        // psBlob에 컴파일된 셰이더 바이트코드가 들어감
         HRESULT hResult = D3DCompileFromFile(L"shaders.hlsl", nullptr, nullptr, "ps_main", "ps_5_0", 0, 0, &psBlob, &shaderCompileErrorsBlob);
         if(FAILED(hResult))
         {
@@ -223,14 +238,19 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             return 1;
         }
 
+		// 컴파일된 바이트코드를 이용하여 DirectX에서 사용할 Pixel Shader 객체를 생성
         hResult = d3d11Device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &pixelShader);
         assert(SUCCEEDED(hResult));
         psBlob->Release();
     }
 
     // Create Input Layout
+    // Input Layout은 Vertex Buffer에 저장된 데이터를 GPU가 어떻게 해석할 것인지 정의하는 객체
+    // Input Layout이 없다면 GPU는 해당 데이터의 어느 부분이 위치이고 어느 부분이 색상인지 알 수 없음
     ID3D11InputLayout* inputLayout = nullptr;
     {
+		// HLSL과 연결
+		// 현재는 float2(x, y) + float4(r, g, b, a)로 구성된 Vertex Buffer를 사용
         D3D11_INPUT_ELEMENT_DESC inputElementDesc[] =
         {
             { "POS", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -243,30 +263,42 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Vertex Buffer
+    // 정점 버퍼
     ID3D11Buffer* vertexBuffer = nullptr;
     UINT numVerts = 0;
     UINT stride = 0;
     UINT offset = 0;
     {
+		// 현재 삼각형을 그리기 위한 3개의 정점 데이터
         float vertexData[] = { // x, y, r, g, b, a
             0.0f,  0.5f, 0.f, 1.f, 0.f, 1.f,
             0.5f, -0.5f, 1.f, 0.f, 0.f, 1.f,
             -0.5f, -0.5f, 0.f, 0.f, 1.f, 1.f
         };
+        
+		// 정점 데이터의 stride(한 정점의 크기)와 정점 개수
         stride = 6 * sizeof(float);
         numVerts = sizeof(vertexData) / stride;
         offset = 0;
 
         D3D11_BUFFER_DESC vertexBufferDesc = {};
         vertexBufferDesc.ByteWidth = sizeof(vertexData);
+
+		// 정점 버퍼는 GPU에서 읽기 전용으로 사용되므로 IMMUTABLE로 설정
+		// 만약 정점 데이터를 동적으로 변경해야 한다면 D3D11_USAGE_DYNAMIC으로 설정하고, CPU에서 쓰기 가능하도록 D3D11_CPU_ACCESS_WRITE를 추가해야 함
         vertexBufferDesc.Usage     = D3D11_USAGE_IMMUTABLE;
         vertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 
         D3D11_SUBRESOURCE_DATA vertexSubresourceData = { vertexData };
 
+        // 정점 버퍼 생성
         HRESULT hResult = d3d11Device->CreateBuffer(&vertexBufferDesc, &vertexSubresourceData, &vertexBuffer);
         assert(SUCCEEDED(hResult));
     }
+
+    /// 렌더링의 필요한 리소스 생성 과정
+    /// ---------------------------------------------------------------------------------------------------------------------------------------------
+
 
     // Main Loop
     bool isRunning = true;
@@ -319,6 +351,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
 
         d3d11DeviceContext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
 
+        // 정점 데이터 크기 24바이트
         d3d11DeviceContext->Draw(numVerts, 0);
         
         d3d11SwapChain->Present(1, 0);
