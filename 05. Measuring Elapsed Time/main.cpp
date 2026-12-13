@@ -294,6 +294,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Timing
+    // 시간 측정 초기화
     LONGLONG startPerfCount = 0;
     LONGLONG perfCounterFrequency = 0;
     {
@@ -310,13 +311,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     bool isRunning = true;
     while(isRunning)
     {
+        // 델타 타임 계산
         float dt = 0.f;
         {
+            // 이전 프레임의 경과 시간 저장
             double previousTimeInSeconds = currentTimeInSeconds;
             LARGE_INTEGER perfCount = {};
             QueryPerformanceCounter(&perfCount);
 
+            // 시간 측정 시작 이후 경과 시간 계산 (초)
             currentTimeInSeconds = (double)(perfCount.QuadPart - startPerfCount) / (double)perfCounterFrequency;
+
+            // 이전 프레임과 현재 프레임 사이의 시간 차이
             dt = (float)(currentTimeInSeconds - previousTimeInSeconds);
             if(dt > (1.f / 60.f))
                 dt = (1.f / 60.f);
@@ -362,6 +368,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         float4 playerColor = {};
         const float colorCyclePeriod = 5.f; //in seconds
         const float colorCycleFreq = 2 * (float)M_PI / colorCyclePeriod;
+
+        // sin의 범위인 [-1, 1]을 [0, 1]로 변환
         playerColor.x = 0.5f * (sinf(colorCycleFreq * (float)currentTimeInSeconds) + 1);
         playerColor.y = 1 - playerColor.x;
         playerColor.z = 0.f;
@@ -369,10 +377,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
 
         // Update constant buffer
         D3D11_MAPPED_SUBRESOURCE mappedSubresource = {};
+
+        // 상수 버퍼를 CPU에서 수정할 수 있도록 매핑
         d3d11DeviceContext->Map(constantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
         Constants* constants = (Constants*)(mappedSubresource.pData);
+
+        // 시간에 따라 계산된 위치와 색상을 전달
         constants->pos = playerPos;
         constants->color = playerColor;
+
+        // 상수 버퍼 데이터 수정 종료
         d3d11DeviceContext->Unmap(constantBuffer, 0);
 
         FLOAT backgroundColor[4] = { 0.1f, 0.2f, 0.6f, 1.0f };
