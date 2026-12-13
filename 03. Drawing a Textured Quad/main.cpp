@@ -79,6 +79,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create D3D11 Device and Context
+    // Device와 context 생성 및 초기화
+
     ID3D11Device1* d3d11Device = nullptr;
     ID3D11DeviceContext1* d3d11DeviceContext = nullptr;
     {
@@ -128,6 +130,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
 #endif
     
     // Create Swap Chain
+    // 화면 전환을 위한 스왑체인 초기화
     IDXGISwapChain1* d3d11SwapChain = nullptr;
     {
         // Get DXGI Factory (needed to create Swap Chain)
@@ -208,6 +211,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Pixel Shader
+    // 픽셀의 색상을 결정하는 픽셀셰이더 생성
     ID3D11PixelShader* pixelShader = nullptr;
     {
         ID3DBlob* psBlob = nullptr;
@@ -246,6 +250,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Vertex Buffer
+    // RAM의 정점데이터를 정의 -> 정점 6개를 사용하여 삼각형 2개로 사각형 구성
     ID3D11Buffer* vertexBuffer = nullptr;
     UINT numVerts = 0;
     UINT stride = 0;
@@ -275,11 +280,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Sampler State
+    // 어떻게 색상데이터를 추출할지를 결정하는 샘플러 객체
     D3D11_SAMPLER_DESC samplerDesc = {};
+
+    // 주변 텍셀의 색상을 섞지 않고 가까운 텍셀 선택
     samplerDesc.Filter         = D3D11_FILTER_MIN_MAG_MIP_POINT;
+
+    // 텍스처 좌표 범위를 벗어나면 BorderColor 사용
     samplerDesc.AddressU       = D3D11_TEXTURE_ADDRESS_BORDER;
     samplerDesc.AddressV       = D3D11_TEXTURE_ADDRESS_BORDER;
     samplerDesc.AddressW       = D3D11_TEXTURE_ADDRESS_BORDER;
+
+    // 범위를 벗어난 영역의 색상을 흰색으로 설정
     samplerDesc.BorderColor[0] = 1.0f;
     samplerDesc.BorderColor[1] = 1.0f;
     samplerDesc.BorderColor[2] = 1.0f;
@@ -290,6 +302,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     d3d11Device->CreateSamplerState(&samplerDesc, &samplerState);
 
     // Load Image
+    // 이미지 로드
     int texWidth = 0;
     int texHeight = 0;
     int texNumChannels = 0;
@@ -300,6 +313,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     int texBytesPerRow = 4 * texWidth;
 
     // Create Texture
+    // 텍스처 셋팅
     D3D11_TEXTURE2D_DESC textureDesc = {};
     textureDesc.Width              = texWidth;
     textureDesc.Height             = texHeight;
@@ -314,15 +328,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     textureSubresourceData.pSysMem = testTextureBytes;
     textureSubresourceData.SysMemPitch = texBytesPerRow;
 
+    // GPU에서 사용할 텍스처 리소스 생성
     ID3D11Texture2D* texture = nullptr;
     d3d11Device->CreateTexture2D(&textureDesc, &textureSubresourceData, &texture);
 
+    // 셰이더에서 텍스처에 접근할 수 있도록 SRV 생성
     ID3D11ShaderResourceView* textureView = nullptr;
     d3d11Device->CreateShaderResourceView(texture, nullptr, &textureView);
 
     free(testTextureBytes);
 
+    ///-------------------------------------------------------------------------------------------------------------------------
     // Main Loop
+    // 렌더링 파이프라인 단계
+
     bool isRunning = true;
     while(isRunning)
     {
@@ -361,23 +380,41 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         RECT winRect = {};
         GetClientRect(hwnd, &winRect);
         D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (FLOAT)(winRect.right - winRect.left), (FLOAT)(winRect.bottom - winRect.top), 0.0f, 1.0f };
+
+        // [RS] Rasterizer
+        // NDC 좌표를 화면 좌표로 변환할 뷰포트 설정
         d3d11DeviceContext->RSSetViewports(1, &viewport);
 
+        // [OM] Output Merger
+        // 최종 렌더링 결과를 저장할 렌더 타겟 연결
         d3d11DeviceContext->OMSetRenderTargets(1, &d3d11FrameBufferView, nullptr);
 
+        // [IA] Input Assembler
+        // 정점 3개를 하나의 삼각형으로 조립하도록 설정
         d3d11DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+        // 정점 데이터를 해석할 Input Layout 연결
         d3d11DeviceContext->IASetInputLayout(inputLayout);
 
+        // [VS] Vertex Shader 연결
         d3d11DeviceContext->VSSetShader(vertexShader, nullptr, 0);
+
+        // [PS] Pixel Shader 연결
         d3d11DeviceContext->PSSetShader(pixelShader, nullptr, 0);
 
+        // Pixel Shader의 t0 슬롯에 SRV 연결
         d3d11DeviceContext->PSSetShaderResources(0, 1, &textureView);
+
+        // Pixel Shader의 s0 슬롯에 Sampler 연결
         d3d11DeviceContext->PSSetSamplers(0, 1, &samplerState);
 
+        // [IA] 정점 버퍼 연결
         d3d11DeviceContext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
 
+        // GPU에 렌더링 명령 전달
         d3d11DeviceContext->Draw(numVerts, 0);
 
+        // 렌더링 결과를 화면에 표시하도록 요청
         d3d11SwapChain->Present(1, 0);
     }
 
