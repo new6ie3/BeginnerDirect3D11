@@ -273,17 +273,24 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Constant Buffer
+    // CPU에서 셰이더로 데이터를 전달하기 위해 사용하는 버퍼
+    // Vertex Buffer가 정점마다 다른 위치, UV 등의 데이터를 전달한다면, 
+    // Constant Buffer는 여러 정점에서 공통으로 사용할 데이터를 전달한다.
     struct Constants
     {
         float2 pos;
-        float2 paddingUnused; // color (below) needs to be 16-byte aligned! 
+        // HLSL의 Constant Buffer는 기본적으로 16Byte 단위의 레지스터를 기준으로 데이터를 배치한다.
+        // 하나의 변수가 16Byte 경계를 걸쳐서 저장되지 않도록 배치하기 때문에 C++에서도 동일한 메모리 구조를 만들어야 됨.
+        float2 paddingUnused; // color (below) needs to be 16-byte aligned! -> 16Byte 경계에 맞추기 위한 패딩
         float4 color;
     };
 
+    // GPU에서 사용할 상수 버퍼 생성
     ID3D11Buffer* constantBuffer = nullptr;
     {
         D3D11_BUFFER_DESC constantBufferDesc = {};
         // ByteWidth must be a multiple of 16, per the docs
+            // 상수 버퍼의 크기를 16Byte 배수로 올림
         constantBufferDesc.ByteWidth      = sizeof(Constants) + 0xf & 0xfffffff0;
         constantBufferDesc.Usage          = D3D11_USAGE_DYNAMIC;
         constantBufferDesc.BindFlags      = D3D11_BIND_CONSTANT_BUFFER;
@@ -327,6 +334,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         }
 
         D3D11_MAPPED_SUBRESOURCE mappedSubresource = {};
+
+        // CPU에서 상수 버퍼의 데이터를 수정할 수 있도록 매핑
         d3d11DeviceContext->Map(constantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
         Constants* constants = (Constants*)(mappedSubresource.pData);
         constants->pos = {0.25f, 0.3f};
@@ -349,6 +358,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         d3d11DeviceContext->VSSetShader(vertexShader, nullptr, 0);
         d3d11DeviceContext->PSSetShader(pixelShader, nullptr, 0);
 
+        // Vertex Shader의 b0 슬롯에 상수 버퍼 바인딩
         d3d11DeviceContext->VSSetConstantBuffers(0, 1, &constantBuffer);
 
         d3d11DeviceContext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
