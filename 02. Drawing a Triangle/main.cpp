@@ -318,13 +318,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             d3d11DeviceContext->OMSetRenderTargets(0, 0, 0);
             d3d11FrameBufferView->Release();
 
+            // 백버퍼 가져오기
             HRESULT res = d3d11SwapChain->ResizeBuffers(0, 0, 0, DXGI_FORMAT_UNKNOWN, 0);
             assert(SUCCEEDED(res));
-            
+
+
             ID3D11Texture2D* d3d11FrameBuffer = nullptr;
             res = d3d11SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&d3d11FrameBuffer);
             assert(SUCCEEDED(res));
 
+            // Render Target View 다시 생성
             res = d3d11Device->CreateRenderTargetView(d3d11FrameBuffer, NULL,
                                                      &d3d11FrameBufferView);
             assert(SUCCEEDED(res));
@@ -338,22 +341,30 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
 
         RECT winRect = {};
         GetClientRect(hwnd, &winRect);
+
+        // Viewport 설정
         D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (FLOAT)(winRect.right - winRect.left), (FLOAT)(winRect.bottom - winRect.top), 0.0f, 1.0f };
         d3d11DeviceContext->RSSetViewports(1, &viewport);
 
+        // Output Merger 단계에서 렌더링 결과를 어느 Render Target에 기록할 것인지 지정
         d3d11DeviceContext->OMSetRenderTargets(1, &d3d11FrameBufferView, nullptr);
 
+        // 정점들을 어떤 방식으로 연결할지 선택
         d3d11DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         d3d11DeviceContext->IASetInputLayout(inputLayout);
 
+        // 바인딩
         d3d11DeviceContext->VSSetShader(vertexShader, nullptr, 0);
         d3d11DeviceContext->PSSetShader(pixelShader, nullptr, 0);
 
         d3d11DeviceContext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
 
         // 정점 데이터 크기 24바이트
+        // 실제 렌더링 명령 3
+
         d3d11DeviceContext->Draw(numVerts, 0);
         
+        // 화면의 출력
         d3d11SwapChain->Present(1, 0);
     }
 
