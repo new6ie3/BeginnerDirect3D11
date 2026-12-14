@@ -28,6 +28,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
         case WM_KEYDOWN:
         case WM_KEYUP:
         {
+            // 윈도우 메세지로 키 입력
             bool isDown = (msg == WM_KEYDOWN);
             if(wparam == VK_ESCAPE)
                 DestroyWindow(hwnd);
@@ -383,6 +384,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         }
 
         // Player movement logic
+        // 키 다운간 물체 이동
         const float playerSpeed = 1.5f;
         const float playerMoveAmount = playerSpeed * dt;
 
