@@ -109,6 +109,11 @@ Pixel Shader는 Rasterizer에서 전달받은 데이터를 이용하여 픽셀�
 
 ## 5. OutPut Merger(OM)
 Output Merger는 렌더링 파이프라인의 마지막 단계로, Pixel Shader에서 계산된 색상과 기존 렌더 타겟의 데이터를 이용하여 최종 출력 결과를 결정합니다.
+
+<p align="center">
+  <img src="./Image/Dx11OM.png" width="600">
+</p>
+
 - Depth Test : 물체의 깊이를 비교하여 가려진 픽셀을 제거합니다.
 - Stencil Test : 스텐실 값을 이용하여 렌더링 여부를 결정합니다.
 - Blending : 기존 픽셀과 새로운 픽셀의 색상을 혼합합니다.
