@@ -28,19 +28,28 @@ CPU에서는 정점 데이터와 렌더링에 필요한 리소스를 준비하�
 GPU에서는 정점의 좌표 변환, 래스터화, 픽셀의 색상 계산 등의 과정을 거쳐 최종 이미지를 생성합니다.<br>
 
 ## DirectX11
-DirectX11의 Direct3D API를 통해 CPU에서 GPU가 사용할 그래픽 리소스를 생성하고 렌더링 명령을 전달할 수 있습니다.<br>
-CPU에서 정점 데이터와 렌더링에 필요한 정보를 GPU에 전달하고, GPU에서는 정점의 좌표 변환, 래스터화, 픽셀의 색상 계산 등의 과정을 거쳐 최종 이미지를 생성합니다.<br>
-DirectX11에서는 그래픽 리소스의 생성, 렌더링 명령의 전달, 화면 출력을 위해 Device, DeviceContext, Swap Chain을 사용합니다.
-그래픽 리소스를 생성하는 Device와 렌더링 파이프라인의 상태를 설정하고 GPU에 렌더링 명령을 전달하는 인터페이스인 DeviceContext가 있습니다.
+그렇다면 CPU에서 GPU로 데이터를 전달하고 렌더링 명령을 내리기 위해서는 어떻게 해야 할까요?<br>
+DirectX는 그래픽스, 사운드 등 멀티미디어 처리를 위한 API의 집합이며, 그중 Direct3D는 그래픽 처리를 담당하는 API입니다.<br>
+Direct3D 11을 사용하면 GPU가 사용할 그래픽 리소스를 생성하고, 렌더링 파이프라인의 상태를 설정하며 GPU에 렌더링 명령을 전달할 수 있습니다.<br>
+Direct3D 11에서는 그래픽 리소스의 생성, 렌더링 명령의 전달, 화면 출력을 위해 Device, DeviceContext, Swap Chain을 사용합니다.<br>
 
 <p align="center">
   <img src="./Image/Dx11.png" width="600">
 </p>
 
 
-Device : Vertex Buffer, Index Buffer, Constant Buffer, Texture, Shader 등의 그래픽 리소스를 생성합니다.
-DeviceContext : 그래픽 리소스를 렌더링 파이프라인에 셋팅하고, 파이프라인의 상태를 설정하며 GPU에 렌더링 명령을 전달합니다.
-SwapChain : 화면 출력에 사용되는 버퍼를 관리하며, Present() 함수를 통해 렌더링 결과를 화면에 출력합니다.
+Device (ID3D11Device)<br>
+Vertex Buffer, Index Buffer, Constant Buffer, Texture, Shader 등 렌더링에 필요한 그래픽 리소스를 생성합니다.<br>
+
+DeviceContext (ID3D11DeviceContext)<br>
+생성된 그래픽 리소스를 렌더링 파이프라인에 바인딩하고, 각 단계의 상태를 설정하며 GPU에 렌더링 명령을 전달합니다.<br>
+
+Swap Chain (IDXGISwapChain)<br>
+화면 출력에 사용되는 버퍼를 관리하며, Present() 함수를 통해 렌더링 결과를 화면에 표시하도록 요청합니다.<br>
+
+Device를 통해 렌더링에 필요한 리소스를 생성하고, DeviceContext를 통해 GPU가 렌더링을 수행하도록 명령을 전달합니다.<br>
+이후 Swap Chain을 통해 렌더링 결과를 화면에 출력합니다.<br>
+
 
 ## 1. Input Assembler (IA)
 Input Assembler는 GPU 메모리에 저장된 정점 데이터를 읽어 렌더링에 필요한 기본 도형(선 or 삼각형)을 구성하는 단계입니다.
