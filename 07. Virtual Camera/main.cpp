@@ -37,6 +37,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
         case WM_KEYDOWN:
         case WM_KEYUP:
         {
+            // 키 입력에 따라 물체이동과 카메라 입력 상태를 저장한다.
             bool isDown = (msg == WM_KEYDOWN);
             if(wparam == VK_ESCAPE)
                 DestroyWindow(hwnd);
@@ -370,6 +371,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     // Create Constant Buffer
     struct Constants
     {
+        // Model, View, Projection 행렬을 결합한 행렬
         float4x4 modelViewProj;
     };
 
@@ -389,14 +391,19 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     ID3D11RasterizerState* rasterizerState = nullptr;
     {
         D3D11_RASTERIZER_DESC rasterizerDesc = {};
+
+        // 삼각형 내부를 채워서 렌더링
         rasterizerDesc.FillMode = D3D11_FILL_SOLID;
+        // 앞면과 뒷면을 모두 렌더링
         rasterizerDesc.CullMode = D3D11_CULL_NONE;
+        // 반시계 방향으로 구성된 삼각형을 앞면으로 설정
         rasterizerDesc.FrontCounterClockwise = TRUE;
 
         d3d11Device->CreateRasterizerState(&rasterizerDesc, &rasterizerState);
     }
 
     // Camera
+    // 카메라의 월드 공간 위치
     float3 cameraPos = {0, 0, 2};
     float3 cameraFwd = {0, 0, -1};
     float cameraPitch = 0.f;
@@ -452,6 +459,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             GetClientRect(hwnd, &clientRect);
             windowWidth = clientRect.right - clientRect.left;
             windowHeight = clientRect.bottom - clientRect.top;
+
+            // 윈도우 가로세로 비율 계산
             windowAspectRatio = (float)windowWidth / (float)windowHeight;
         }
 
@@ -472,6 +481,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             assert(SUCCEEDED(res));
             d3d11FrameBuffer->Release();
 
+            // 원근 투영 행렬 생성
             perspectiveMat = makePerspectiveMat(windowAspectRatio, degreesToRadians(84), 0.1f, 1000.f);
 
             global_windowDidResize = false;
@@ -479,7 +489,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
 
         // Update camera
         {
+            // 카메라의 전방 벡터를 XZ 평면에 투영하고 정규화
             float3 camFwdXZ = normalise({cameraFwd.x, 0, cameraFwd.z});
+            // 전방 벡터와 월드 Up 벡터를 외적하여 우측 방향 계산
             float3 cameraRightXZ = cross(camFwdXZ, {0, 1, 0});
 
             const float CAM_MOVE_SPEED = 5.f; // in metres per second
@@ -528,6 +540,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         // Applying the rule inverse(A*B) = inverse(B) * inverse(A) gives:
         // float4x4 viewMat = inverse(translationMat(cameraPos)) * inverse(rotateYMat(cameraYaw)) * inverse(rotateXMat(cameraPitch));
         // The inverse of a rotation/translation is a negated rotation/translation:
+
+        // 카메라의 위치와 회전 정보를 이용하여 View Matrix 생성
         float4x4 viewMat = translationMat(-cameraPos) * rotateYMat(-cameraYaw) * rotateXMat(-cameraPitch);
         // Update the forward vector we use for camera movement:
         cameraFwd = {-viewMat.m[2][0], -viewMat.m[2][1], -viewMat.m[2][2]};
@@ -551,6 +565,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         D3D11_VIEWPORT viewport = { 0.0f, 0.0f, (FLOAT)windowWidth, (FLOAT)windowHeight, 0.0f, 1.0f };
         d3d11DeviceContext->RSSetViewports(1, &viewport);
 
+        // Rasterizer 단계의 렌더링 상태 설정
         d3d11DeviceContext->RSSetState(rasterizerState);
 
         d3d11DeviceContext->OMSetRenderTargets(1, &d3d11FrameBufferView, nullptr);

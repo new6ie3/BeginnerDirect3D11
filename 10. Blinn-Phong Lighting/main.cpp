@@ -107,6 +107,20 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     return result;
 }
 
+// 이번 챕터에서는 별도의 두 가지 셰이더를 사용합니다.
+// 1. Lights.hlsl
+//    광원의 위치와 색상을 화면에 시각적으로 표현하기 위한 셰이더입니다.
+//    별도의 조명 연산 없이 지정된 색상으로 광원 오브젝트를 렌더링합니다.
+// 
+// 2. BlinnPhong.hlsl
+//    광원의 영향을 받는 오브젝트를 렌더링하기 위한 셰이더입니다.
+//    정점의 위치, 텍스처 좌표, 법선 벡터와 광원 정보를 이용하여
+//    Blinn-Phong 조명 모델을 적용합니다.
+//
+// 각 셰이더에 필요한 정점 데이터와 상수 버퍼가 다르므로
+// Input Layout과 Constant Buffer를 각각 생성하여 사용합니다.
+
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpCmdLine*/, int /*nShowCmd*/)
 {
     // Open a window
@@ -253,6 +267,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     #endif
 
     // Create Vertex Shader for rendering our lights
+    // 광원의 위치와 색상을 화면에 시각적으로 표현하기 위한 셰이더입니다.
+    // 광원 오브젝트는 별도의 조명 연산이 필요하지 않으므로 정점의 위치 데이터만 입력받습니다.
+    // Vertex Shader에서 MVP 행렬을 이용하여 정점의 좌표를 변환하고, Pixel Shader에서 지정된 광원의 색상을 출력합니다.
     ID3DBlob* lightVsCode = nullptr;
     ID3D11VertexShader* lightVertexShader = nullptr;
     {
@@ -311,6 +328,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
     }
 
     // Create Vertex Shader for rendering our lit objects
+   
+    // BlingPhong 기법을 사용한 조명 연산을 진행합니다.
+    // 광원의 영향을 받는 물체를 렌더링하기 위한 셰이더입니다.
+    // 정점의 위치뿐만 아니라 텍스처 좌표와 법선 벡터를 입력받습니다.
+    // Vertex Shader에서 정점의 위치와 법선 벡터를 변환하고, Pixel Shader에서 텍스처와 광원 정보를 이용하여 물체 표면의 최종 색상을 계산합니다.
     ID3DBlob* blinnPhongVsCode = nullptr;
     ID3D11VertexShader* blinnPhongVertexShader = nullptr;
     {
@@ -748,6 +770,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
         d3d11DeviceContext->IASetIndexBuffer(cubeIndexBuffer, DXGI_FORMAT_R16_UINT, 0);
 
         // Draw lights
+        // 광원 렌더링 파이프라인
+        // 광원의 위치와 색상을 화면에 시각적으로 표현합니다.
         {
             d3d11DeviceContext->IASetInputLayout(lightInputLayout);
             d3d11DeviceContext->VSSetShader(lightVertexShader, nullptr, 0);
@@ -767,6 +791,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             }
         }
         // Draw cubes
+        // Blinn-Phong 렌더링 파이프라인
+        // 텍스처와 광원 정보를 이용하여 물체 표면의 조명 효과를 계산합니다.
         {
             d3d11DeviceContext->IASetInputLayout(blinnPhongInputLayout);
             d3d11DeviceContext->VSSetShader(blinnPhongVertexShader, nullptr, 0);
@@ -779,6 +805,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
             d3d11DeviceContext->PSSetConstantBuffers(0, 1, &blinnPhongPSConstantBuffer);
 
             // Update pixel shader constant buffer
+            // 모든 큐브가 공통으로 사용하는 광원 정보를 갱신합니다.
             {
                 D3D11_MAPPED_SUBRESOURCE mappedSubresource = {};
                 d3d11DeviceContext->Map(blinnPhongPSConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedSubresource);
@@ -792,6 +819,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpC
                 d3d11DeviceContext->Unmap(blinnPhongPSConstantBuffer, 0);
             }
 
+            // 각 큐브의 좌표 변환 정보를 갱신하고 렌더링합니다.
             for(int i=0; i<NUM_CUBES; ++i)
             {
                 // Update vertex shader constant buffer
