@@ -67,6 +67,9 @@ Direct3D 11의 렌더링 파이프라인에서 기본적으로 사용되는 주�
 Input Assembler는 GPU 메모리에 저장된 정점 데이터를 읽어 렌더링에 필요한 기본 도형(선 or 삼각형)을 구성하는 단계입니다.<br>
 3차원 공간의 물체는 여러 개의 정점으로 구성되어 있습니다. Input Assembler는 정점 데이터의 구조와 정점을 연결하는 방식을 참조하여 점, 선, 삼각형 등의 기본 도형을 구성합니다.<br>
 
+<p align="center">
+  <img src="./Image/Dx1102.png" width="600">
+</p>
 
 Vertex Buffer에서 정점 데이터를 가져오고, Index Buffer를 사용하는 경우 인덱스를 참조하여 정점을 조합합니다.
 - Vertex Buffer : 정점의 위치, 색상, UV, 법선 등의 데이터
