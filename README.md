@@ -105,10 +105,8 @@ Vertex Shader에서 전달받은 정점 데이터를 이용하여 화면에서 �
 - Rasterization : 도형이 차지하는 픽셀 영역을 계
 - Interpolation : 정점 사이의 색상, UV, 법선 등의 데이터를 보간
 
-Interpolation (보간)
-
+### Interpolation (보간)
 Rasterizer는 각 정점이 가지고 있는 데이터를 보간하여 Pixel Shader에 전달합니다.<br>
-
 삼각형을 그릴 경우 세 정점의 위치와 각 정점에 해당하는 색상 데이터를 전달합니다.<br>
 하지만 화면에 출력되는 삼각형은 수많은 픽셀로 구성되어 있으며, 삼각형 내부의 픽셀에 대한 색상 데이터는 별도로 전달하지 않습니다.<br>
 Rasterizer는 삼각형 내부의 픽셀 위치에 따라 각 정점의 색상 데이터에 가중치를 부여하고, 이를 보간하여 Pixel Shader에 전달합니다.<br>
