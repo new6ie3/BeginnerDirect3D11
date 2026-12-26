@@ -81,6 +81,8 @@ Vertex Buffer에서 정점 데이터를 가져오고, Index Buffer를 사용하�
 
 ## 2. Vertex Shader (VS)
 Vertex Shader는 입력받은 각각의 정점에 대해 연산을 수행하는 단계입니다.
+물체를 구성하는 정점은 물체 자체를 기준으로 하는 로컬 공간의 좌표를 가지고 있습니다. 
+이러한 좌표를 화면에 표현하기 위해 Model, View, Projection 행렬을 이용하여 좌표를 변환합니다.
 
 Model, View, Projection 행렬을 이용하여 정점의 좌표를 변환합니다.
 - Model Matrix : 로컬 공간에서 월드 공간으로 변환
