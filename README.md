@@ -36,7 +36,7 @@ DirectX11에서는 그래픽 리소스의 생성, 렌더링 명령의 전달, �
 <p align="center">
   <img src="./Image/Dx11.png" width="600">
 </p>
-![DirectX11](./Image/Dx11.png)
+
 
 Device : Vertex Buffer, Index Buffer, Constant Buffer, Texture, Shader 등의 그래픽 리소스를 생성합니다.
 DeviceContext : 그래픽 리소스를 렌더링 파이프라인에 셋팅하고, 파이프라인의 상태를 설정하며 GPU에 렌더링 명령을 전달합니다.
