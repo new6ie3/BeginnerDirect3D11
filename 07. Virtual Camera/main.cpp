@@ -79,6 +79,20 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     return result;
 }
 
+// Virtual Camera (가상 카메라)
+//
+// 가상 카메라는 3차원 공간에서 사용자가 바라보는 위치와 방향을
+// 결정하며, 카메라의 시점에서 물체를 렌더링하기 위해 사용합니다.
+//
+// 카메라는 위치와 전방 방향, 상하 회전, 좌우 회전 정보를 가지고 있습니다.
+//
+// 카메라의 위치와 회전 정보를 이용하여 View Matrix를 생성합니다.
+// View Matrix는 카메라 변환 행렬의 역행렬로,
+// 월드 공간의 좌표를 카메라 기준의 뷰 공간 좌표로 변환합니다.
+//
+// 이후 Model, View, Projection 행렬을 결합하여
+// MVP 행렬을 생성하고 Constant Buffer를 통해 Vertex Shader에 전달합니다.
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPSTR /*lpCmdLine*/, int /*nShowCmd*/)
 {
     // Open a window
