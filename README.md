@@ -92,8 +92,11 @@ Model, View, Projection 행렬을 이용하여 정점의 좌표를 변환합니�
 
 ## 3. Rasterizer (RS)
 Rasterizer는 정점으로 구성된 도형을 화면의 픽셀 단위로 변환하는 단계입니다.
-
 Vertex Shader에서 전달받은 정점 데이터를 이용하여 화면에서 도형이 차지하는 영역을 계산하고, Pixel Shader에서 사용할 데이터를 생성합니다.
+
+<p align="center">
+  <img src="./Image/Dx11RS.png" width="600">
+</p>
 
 Clipping : 카메라의 가시 영역을 벗어난 도형을 잘라내는 과정
 Perspective Divide : 좌표를 w로 나누어 NDC 좌표로 변환
