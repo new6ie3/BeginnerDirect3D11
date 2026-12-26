@@ -98,12 +98,22 @@ Vertex Shader에서 전달받은 정점 데이터를 이용하여 화면에서 �
   <img src="./Image/Dx11RS.png" width="600">
 </p>
 
-Clipping : 카메라의 가시 영역을 벗어난 도형을 잘라내는 과정
-Perspective Divide : 좌표를 w로 나누어 NDC 좌표로 변환
-Viewport Transform : NDC 좌표를 화면 좌표로 변환
-Culling : 설정에 따라 도형의 앞면 또는 뒷면을 제거
-Rasterization : 도형이 차지하는 픽셀 영역을 계
-Interpolation : 정점 사이의 색상, UV, 법선 등의 데이터를 보간
+- Clipping : 카메라의 가시 영역을 벗어난 도형을 잘라내는 과정
+- Perspective Divide : 좌표를 w로 나누어 NDC 좌표로 변환
+- Viewport Transform : NDC 좌표를 화면 좌표로 변환
+- Culling : 설정에 따라 도형의 앞면 또는 뒷면을 제거
+- Rasterization : 도형이 차지하는 픽셀 영역을 계
+- Interpolation : 정점 사이의 색상, UV, 법선 등의 데이터를 보간
+
+Interpolation (보간)
+
+Rasterizer는 각 정점이 가지고 있는 데이터를 보간하여 Pixel Shader에 전달합니다.<br>
+
+삼각형을 그릴 경우 세 정점의 위치와 각 정점에 해당하는 색상 데이터를 전달합니다.<br>
+하지만 화면에 출력되는 삼각형은 수많은 픽셀로 구성되어 있으며, 삼각형 내부의 픽셀에 대한 색상 데이터는 별도로 전달하지 않습니다.<br>
+Rasterizer는 삼각형 내부의 픽셀 위치에 따라 각 정점의 색상 데이터에 가중치를 부여하고, 이를 보간하여 Pixel Shader에 전달합니다.<br>
+세 정점에 각각 빨간색(Red), 초록색(Green), 파란색(Blue)을 지정하면, 각 정점에 가까울수록 해당 정점의 색상 비중이 높아지며 삼각형 내부의 색상이 자연스럽게 변화합니다.<br>
+
 
 ## 4. Pixel Shader(PS)
 Pixel Shader는 Rasterizer에서 전달받은 데이터를 이용하여 픽셀의 색상을 계산하는 단계입니다.
