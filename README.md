@@ -72,10 +72,12 @@ Input Assembler는 GPU 메모리에 저장된 정점 데이터를 읽어 렌더�
 </p>
 
 Vertex Buffer에서 정점 데이터를 가져오고, Index Buffer를 사용하는 경우 인덱스를 참조하여 정점을 조합합니다.
-- Vertex Buffer : 정점의 위치, 색상, UV, 법선 등의 데이터
-- Index Buffer : 정점을 참조하는 인덱스 데이터
+- Vertex Buffer : 정점의 위치, 색상, UV, 법선 등의 데이터 저장
+- Index Buffer : 정점을 참조하는 인덱스 데이터 저장
 - Input Layout : 정점 데이터의 구조와 형식 정의
-- Primitive Topology : 정점을 점, 선, 삼각형 등으로 구성하는 방식
+- Primitive Topology : 정점을 점, 선, 삼각형 등으로 구성하는 방식 지정
+
+구성된 정점 데이터는 Vertex Shader 단계로 전달됩니다.
 
 ## 2. Vertex Shader (VS)
 Vertex Shader는 입력받은 각각의 정점에 대해 연산을 수행하는 단계입니다.
