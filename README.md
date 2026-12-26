@@ -33,6 +33,8 @@ CPU에서 정점 데이터와 렌더링에 필요한 정보를 GPU에 전달하�
 DirectX11에서는 그래픽 리소스의 생성, 렌더링 명령의 전달, 화면 출력을 위해 Device, DeviceContext, Swap Chain을 사용합니다.
 그래픽 리소스를 생성하는 Device와 렌더링 파이프라인의 상태를 설정하고 GPU에 렌더링 명령을 전달하는 인터페이스인 DeviceContext가 있습니다.
 
+![DirectX11](./Image/Dx11.png)
+
 Device : Vertex Buffer, Index Buffer, Constant Buffer, Texture, Shader 등의 그래픽 리소스를 생성합니다.
 DeviceContext : 그래픽 리소스를 렌더링 파이프라인에 셋팅하고, 파이프라인의 상태를 설정하며 GPU에 렌더링 명령을 전달합니다.
 SwapChain : 화면 출력에 사용되는 버퍼를 관리하며, Present() 함수를 통해 렌더링 결과를 화면에 출력합니다.
