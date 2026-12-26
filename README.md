@@ -15,3 +15,23 @@ Vertex Buffer에서 정점 데이터를 가져오고, Index Buffer를 사용하�
 Vertex Shader는 입력받은 각각의 정점에 대해 연산을 수행하는 단계입니다.
 
 Model, View, Projection 행렬을 이용하여 정점의 좌표를 변환합니다.
+
+## 3. Rasterizer (RS)
+Rasterizer는 정점으로 구성된 도형을 화면의 픽셀 단위로 변환하는 단계입니다.
+
+Vertex Shader에서 전달받은 정점 데이터를 이용하여 화면에서 도형이 차지하는 영역을 계산하고, Pixel Shader에서 사용할 데이터를 생성합니다.
+
+## 4. Pixel Shader(PS)
+Pixel Shader는 Rasterizer에서 전달받은 데이터를 이용하여 픽셀의 색상을 계산하는 단계입니다.
+
+텍스처 좌표를 이용한 텍스처 샘플링, 광원과 법선 벡터를 이용한 조명 연산 등을 수행합니다.
+
+## 5. OutPut Merger(OM)
+Output Merger는 렌더링 파이프라인의 마지막 단계로, Pixel Shader에서 계산된 색상과 기존 렌더 타겟의 데이터를 이용하여 최종 출력 결과를 결정합니다.
+- Depth Test : 물체의 깊이를 비교하여 가려진 픽셀을 제거합니다.
+- Stencil Test : 스텐실 값을 이용하여 렌더링 여부를 결정합니다.
+- Blending : 기존 픽셀과 새로운 픽셀의 색상을 혼합합니다.
+- Render Target : 최종 렌더링 결과를 저장합니다.
+
+최종적으로 렌더링 결과를 백 버퍼에 저장하고, Swap Chain의 Present() 함수를 호출하여 화면에 출력합니다.
+
